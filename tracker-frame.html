@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>R13-063 third-party frame (host T)</title>
+<style>body{font:13px monospace}#v{font-size:16px;font-weight:bold;padding:4px}</style>
+<div id="v">waiting for change events...</div>
+<div>frame origin: <span id="o"></span> | top-level: third-party frame</div>
+<div>document.cookie (expected: no r13id, ephemeral jar): <b id="dc"></b></div>
+<div>cookieStore.get('r13id') (expected: null): <b id="g"></b></div>
+<div>change events received:</div><pre id="ev">(none yet)</pre>
+<script>
+document.getElementById('o').textContent=location.origin;
+let seen=null;
+function has(n){return new RegExp('(?:^|; )'+n+'=').test(document.cookie)}
+function verdict(){const v=document.getElementById('v');
+ if(!seen) return;
+ if(!has('r13id')&&!has('r13sync')){v.style.background='#f88';v.textContent='VIOLATION: frame cannot read r13id, but received '+seen+' from change events';}
+ else{v.style.background='#ff8';v.textContent='INCONCLUSIVE: frame can read r13 cookies itself (Shields down or 3p cookies allowed?)';}}
+function refresh(){document.getElementById('dc').textContent=JSON.stringify(document.cookie);
+ if(window.cookieStore) cookieStore.get('r13id').then(c=>document.getElementById('g').textContent=JSON.stringify(c)).catch(e=>document.getElementById('g').textContent='error '+e);
+ verdict();}
+refresh(); setInterval(refresh,3000);
+let lines=[];
+if(window.cookieStore){cookieStore.addEventListener('change',e=>{
+ for(const c of e.changed){lines.push(new Date().toISOString().slice(11,19)+' changed '+c.name+'='+c.value); if(c.name.startsWith('r13')) seen=c.name+'='+c.value;}
+ for(const c of e.deleted) lines.push(new Date().toISOString().slice(11,19)+' deleted '+c.name+'='+(c.value||''));
+ document.getElementById('ev').textContent=lines.slice(-12).join('\n'); verdict();});}
+else document.getElementById('ev').textContent='cookieStore not available';
+</script>
