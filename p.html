@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P: opener</title>
+<style>
+  body { font: 17px -apple-system, system-ui, sans-serif; margin: 24px 16px; }
+  a.big { display: block; margin: 20px 0; padding: 18px; border-radius: 10px; background: #1f6feb; color: #fff;
+          text-align: center; font-weight: 700; text-decoration: none; }
+  code { font: 15px ui-monospace, Menlo, monospace; word-break: break-all; }
+</style>
+</head>
+<body>
+<div>Page P on <code id="host"></code>. The link opens page S in a new tab.</div>
+<a class="big" id="link" target="_blank" rel="opener">Open S in a new tab</a>
+<div>Target: <code id="target"></code></div>
+<script>
+(function () {
+  // EDIT THIS LINE: the public address of s.html, on a different site than this page.
+  var S_URL = 'https://syarif07.my.id/proof/r20/s.html';
+  // Local test on loopback uses the copy next to this file.
+  if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') S_URL = './s.html';
+  document.getElementById('host').textContent = location.host;
+  document.getElementById('link').href = S_URL;
+  document.getElementById('target').textContent = S_URL;
+})();
+</script>
+</body>
+</html>
