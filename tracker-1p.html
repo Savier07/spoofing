@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>R13-063 first-party tab (host T)</title>
+<h3>First-party tab on host T</h3>
+<p>Persistent id: <b id="id"></b></p><p id="n"></p>
+<script>
+function get(n){const m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?m[1]:null}
+let id=get('r13id'); if(!id){id='P'+Math.random().toString(36).slice(2,10);}
+document.getElementById('id').textContent=id;
+let k=0;
+function write(){document.cookie='r13id='+id+'; Max-Age=31536000; Path=/; SameSite=None; Secure';
+ document.cookie='r13sync='+id+'.'+(++k)+'; Max-Age=31536000; Path=/; SameSite=None; Secure';
+ document.getElementById('n').textContent='re-written '+k+' times (every 3 s)';}
+write(); setInterval(write,3000);
+</script>
