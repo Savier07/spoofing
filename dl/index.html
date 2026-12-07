@@ -1,0 +1,11 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Site A</title></head><body>
+<h3>Site A</h3>
+<p><a href="report.pdf" download>Download report.pdf from site A</a></p>
+<p>Below is an iframe from site B (https://syarif07.my.id/proof/dl).</p>
+<iframe id="f" width="300" height="90"></iframe>
+<script>
+var q = new URLSearchParams(location.search); q.set('name', 'report.pdf');
+document.getElementById('f').src = 'https://syarif07.my.id/proof/dl/frame.html?' + q.toString();
+</script>
+</body></html>
