@@ -1,0 +1,16 @@
+<!doctype html><title>cc6 site</title>
+<p>This page is on a different site than syarif07.my.id. The frame below is syarif07.my.id.</p>
+<iframe id="f" width="700" height="80"></iframe>
+<p>Image from syarif07.my.id requested by this page: <span id="i">not requested</span></p>
+<script>
+const T = 'https://syarif07.my.id/proof/cc6/';
+const set = location.search.includes('set');
+document.getElementById('f').src = T + 'frame.html' + (set ? '?set' : '');
+if (!set) {
+  const i = document.getElementById('i');
+  const im = new Image();
+  im.onload = () => { i.textContent = 'loaded (credentials were sent)'; };
+  im.onerror = () => { i.textContent = 'failed (401)'; };
+  im.src = T + 'img.php?' + Date.now();
+}
+</script>
