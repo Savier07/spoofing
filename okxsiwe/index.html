@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Victim dApp: Sign-In with Ethereum</title>
+<style>body{font:15px system-ui;margin:16px;max-width:720px}textarea{width:100%;height:150px}pre{white-space:pre-wrap;background:#f4f4f4;padding:8px}.ok{color:#070;font-weight:bold}.bad{color:#b00;font-weight:bold}</style>
+<h2>Victim dApp (<span id="host"></span>)</h2>
+<p>This page plays the victim site's login backend. It issues a one-time nonce and accepts a Sign-In with Ethereum (EIP-4361) message plus signature, checked the way a SIWE server checks it: domain = this host, nonce = the issued nonce, signature recovers to the address in the message.</p>
+<h3>1. Login nonce</h3>
+<p>Current nonce: <b id="nonce"></b> <button id="renew">New nonce</button></p>
+<h3>2. Log in with a signed message</h3>
+<p>Paste the JSON <code>{"message": ..., "signature": ...}</code>:</p>
+<textarea id="in"></textarea>
+<p><button id="login">Log in</button> <button id="logout">Log out</button></p>
+<pre id="out"></pre>
+<script type="module">
+import { recoverMessageAddress, getAddress } from "https://esm.sh/viem@2.58.13";
+import { parseSiweMessage, validateSiweMessage } from "https://esm.sh/viem@2.58.13/siwe";
+
+const $ = (id) => document.getElementById(id);
+const out = $("out");
+const log = (s, cls) => { const d = document.createElement("div"); d.textContent = s; if (cls) d.className = cls; out.append(d); };
+$("host").textContent = location.host;
+
+function newNonce() {
+  const n = crypto.randomUUID().replaceAll("-", "").slice(0, 16);
+  localStorage.setItem("victim_nonce", n);
+  $("nonce").textContent = n;
+}
+$("nonce").textContent = localStorage.getItem("victim_nonce") || (newNonce(), localStorage.getItem("victim_nonce"));
+$("renew").onclick = newNonce;
+
+function showSession() {
+  const s = localStorage.getItem("victim_session");
+  if (s) log("Session: logged in as " + s, "ok");
+}
+showSession();
+$("logout").onclick = () => { localStorage.removeItem("victim_session"); out.textContent = ""; log("Logged out."); };
+
+$("login").onclick = async () => {
+  out.textContent = "";
+  try {
+    const { message, signature } = JSON.parse($("in").value);
+    const msg = parseSiweMessage(message);
+    const nonce = localStorage.getItem("victim_nonce");
+    log("Message domain: " + msg.domain + " | expected: " + location.host);
+    log("Message nonce:  " + msg.nonce + " | expected: " + nonce);
+    const fieldsOk = validateSiweMessage({ message: msg, domain: location.host, nonce });
+    const signer = await recoverMessageAddress({ message, signature });
+    const sigOk = getAddress(signer) === getAddress(msg.address);
+    log("Domain, nonce and time valid: " + fieldsOk, fieldsOk ? "ok" : "bad");
+    log("Signature recovers to " + signer + ": " + sigOk, sigOk ? "ok" : "bad");
+    if (fieldsOk && sigOk) {
+      localStorage.setItem("victim_session", getAddress(msg.address));
+      newNonce();
+      log("LOGGED IN as " + getAddress(msg.address) + " on " + location.host, "ok");
+    } else {
+      log("Login rejected.", "bad");
+    }
+  } catch (e) { log("Error: " + e.message, "bad"); }
+};
+</script>
