@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Page A</title>
+<style>body{font:18px system-ui;padding:12px;background:#fdecec;color:#111}button{font-size:19px;padding:14px;width:100%;margin:8px 0}pre{white-space:pre-wrap;word-break:break-all;border:2px solid #333;padding:8px;background:#fff}</style></head><body>
+<h2>Page A, second tab</h2><p id="h"></p>
+<pre id="o"></pre>
+<script>
+const V = 'https://syarif07.my.id/t-sol-7c41e2/';
+const o = document.getElementById('o'), t0 = Date.now();
+const log = s => { o.textContent += ((Date.now() - t0) / 1000).toFixed(1) + 's  ' + s + '\n'; };
+const tell = m => { if (opener) opener.postMessage(m, location.origin); };
+document.getElementById('h').textContent = location.host;
+let key = null;
+const leave = () => setTimeout(() => { location.href = V; }, 800);
+addEventListener('pagehide', e => log('hide, cached: ' + e.persisted));
+addEventListener('pageshow', e => {
+  if (!e.persisted) { leave(); return; }
+  log('show, cached');
+  setTimeout(() => { if (!key) leave(); }, 700);
+});
+(async () => {
+  if (!window.solana) { log('no wallet'); return; }
+  log('asked');
+  try { const r = await window.solana.connect(); key = r.publicKey.toString(); }
+  catch (e) { log('A error: ' + JSON.stringify(e)); return; }
+  log('A: ' + key); tell({ key });
+  let own = 'no';
+  try { await window.solana.connect({ onlyIfTrusted: true }); own = 'yes'; } catch (e) {}
+  log('own permission: ' + own); tell({ own });
+})();
+</script></body></html>

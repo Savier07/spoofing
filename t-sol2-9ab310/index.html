@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Page A</title>
+<style>body{font:18px system-ui;padding:12px;background:#fdecec;color:#111}button{font-size:19px;padding:14px;width:100%;margin:8px 0}pre{white-space:pre-wrap;word-break:break-all;border:2px solid #333;padding:8px;background:#fff}</style></head><body>
+<h2>Page A</h2><p id="h"></p>
+<button id="b">Open page V</button>
+<pre id="o"></pre>
+<script>
+const o = document.getElementById('o'), t0 = Date.now();
+const first = +(new URLSearchParams(location.search).get('t')) || 25, next = 20, max = 6;
+const log = s => { o.textContent += ((Date.now() - t0) / 1000).toFixed(1) + 's  ' + s + '\n'; };
+document.getElementById('h').textContent = location.host;
+let w = null, n = 0, timer = 0;
+const pull = () => {
+  if (!w || w.closed) { log('tab closed'); return; }
+  if (++n > max) { log('stopped'); return; }
+  log('return ' + n);
+  w.location = new URL('b.html', location.href).href;
+  timer = setTimeout(pull, next * 1000);
+};
+addEventListener('message', e => {
+  if (e.origin !== location.origin) return;
+  if (e.data.key) { clearTimeout(timer); log('A: ' + e.data.key); }
+  if (e.data.own) log('own permission: ' + e.data.own);
+});
+document.getElementById('b').onclick = () => {
+  w = window.open('w.html');
+  log('opened: ' + !!w);
+  timer = setTimeout(pull, first * 1000);
+};
+</script></body></html>
