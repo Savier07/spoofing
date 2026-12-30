@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Page A</title>
+<style>body{font:18px system-ui;padding:12px;background:#fdecec;color:#111}a{display:block;font-size:19px;padding:14px;margin:8px 0;border:2px solid #333;border-radius:8px;text-align:center;background:#fff;color:#111}pre{white-space:pre-wrap;word-break:break-all;border:2px solid #333;padding:8px;background:#fff}</style></head><body>
+<h2>Page A</h2><p id="h"></p>
+<a href="https://syarif07.my.id/t-sol-7c41e2/">Open page V</a>
+<pre id="o"></pre>
+<script>
+const o = document.getElementById('o'), t0 = Date.now(), id = Math.random().toString(16).slice(2, 8);
+const log = s => { o.textContent += ((Date.now() - t0) / 1000).toFixed(1) + 's  ' + s + '\n'; };
+document.getElementById('h').textContent = location.host + '  (' + id + ')';
+addEventListener('pagehide', e => log('hide, cached: ' + e.persisted));
+addEventListener('pageshow', e => { if (e.persisted) log('show, cached'); });
+(async () => {
+  if (!window.solana) { log('no wallet'); return; }
+  log('asked');
+  let key = null;
+  try { const r = await window.solana.connect(); key = r.publicKey.toString(); }
+  catch (e) { log('A error: ' + JSON.stringify(e)); }
+  if (key) log('A: ' + key);
+  try { await window.solana.connect({ onlyIfTrusted: true }); log('own permission: yes'); }
+  catch (e) { log('own permission: no'); }
+})();
+</script></body></html>
