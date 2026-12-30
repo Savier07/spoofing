@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Page A</title>
+<style>body{font:18px system-ui;padding:12px;background:#fdecec;color:#111}button{font-size:19px;padding:14px;width:100%;margin:8px 0}a{display:block;font-size:19px;padding:14px;margin:8px 0;border:2px solid #333;border-radius:8px;text-align:center;background:#fff;color:#111}pre{white-space:pre-wrap;word-break:break-all;border:2px solid #333;padding:8px;background:#fff}</style></head><body>
+<h2>Page A</h2><p id="h"></p>
+<button id="c">1. Connect wallet</button>
+<button id="s">2. Sign now (control)</button>
+<a href="https://syarif07.my.id/t-ada-5b90d3/">3. Open page V, then press Back</a>
+<pre id="o"></pre>
+<script>
+const o = document.getElementById('o'), t0 = Date.now(), id = Math.random().toString(16).slice(2, 8);
+const w = window.cardano && window.cardano.brave;
+const log = s => { o.textContent += ((Date.now() - t0) / 1000).toFixed(1) + 's  ' + s + '\n'; };
+const bech = (hrp, bytes) => {
+  const C = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l', G = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+  const poly = v => { let c = 1; for (const x of v) { const t = c >>> 25; c = ((c & 0x1ffffff) << 5) ^ x; for (let i = 0; i < 5; i++) if ((t >>> i) & 1) c ^= G[i]; } return c >>> 0; };
+  const d = []; let acc = 0, n = 0;
+  for (const x of bytes) { acc = (acc << 8) | x; n += 8; while (n >= 5) { n -= 5; d.push((acc >> n) & 31); } acc &= (1 << n) - 1; }
+  if (n) d.push((acc << (5 - n)) & 31);
+  const h = [...hrp].map(c => c.charCodeAt(0)), e = [...h.map(c => c >> 5), 0, ...h.map(c => c & 31)];
+  const m = (poly([...e, ...d, 0, 0, 0, 0, 0, 0]) ^ 1) >>> 0;
+  for (let i = 0; i < 6; i++) d.push((m >>> (5 * (5 - i))) & 31);
+  return hrp + '1' + d.map(x => C[x]).join('');
+};
+const toAddr = h => { const b = h.match(/../g).map(x => parseInt(x, 16)); return bech((b[0] & 15) === 1 ? 'addr' : 'addr_test', b); };
+let api = null, addr = null;
+document.getElementById('h').textContent = location.host + '  (' + id + ')';
+if (!w) log('no wallet');
+const hex = s => Array.from(new TextEncoder().encode(s), b => b.toString(16).padStart(2, '0')).join('');
+const sign = async why => {
+  if (!api || !addr) { log('connect first'); return; }
+  log('sign asked, ' + why);
+  try { const r = await api.signData(addr, hex('Written by ' + location.host + ' ' + id)); log('A has the signature: ' + JSON.stringify(r).slice(0, 60) + '...'); }
+  catch (e) { log('sign error: ' + JSON.stringify(e)); }
+};
+document.getElementById('c').onclick = async () => {
+  try { api = await w.enable(); addr = toAddr(await api.getChangeAddress()); log('A: enabled, ' + addr.slice(0, 24) + '...'); }
+  catch (e) { log('A error: ' + JSON.stringify(e)); }
+};
+document.getElementById('s').onclick = () => sign('control');
+addEventListener('pagehide', e => log('hide, cached: ' + e.persisted));
+addEventListener('pageshow', e => { if (e.persisted) { log('show, cached'); setTimeout(() => sign('after Back'), 1500); } });
+</script></body></html>
