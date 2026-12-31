@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Halaman B</title>
+<style>
+body{font:18px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#fff0d6;color:#111}
+b.host{display:block;font-size:24px;word-break:break-all;margin:4px 0 16px}
+</style>
+</head>
+<body>
+<h1>Halaman B</h1>
+<p>Halaman tes keamanan milik sendiri. Domain sekarang:</p>
+<b class="host" id="host"></b>
+<p>Dibuka: <span id="time"></span></p>
+<p>Cara pindah: <span id="via"></span></p>
+<script>
+document.getElementById("host").textContent = location.host;
+document.getElementById("time").textContent = new Date().toLocaleTimeString();
+document.getElementById("via").textContent = new URLSearchParams(location.search).get("via") || "dibuka langsung";
+</script>
+</body>
+</html>
