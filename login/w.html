@@ -20,7 +20,7 @@ const end = s => { log(s); tell({ done: 1 }); };
 const leave = async () => {
   if (step === 2) { text = (await api('do=text&address=' + address)).text; log('A has the login text of ' + new URL(V).host); }
   if (q.has('stay')) { res = null; send(); log('same requests sent, tab stays'); setTimeout(() => end(!res ? 'no answer' : res.e ? 'refused: ' + JSON.stringify(res.e) : 'answered'), 4000); return; }
-  res = null; armed = true; tries++; tell({ next: step === 1 ? 6000 : 25000 }); setTimeout(() => { location.href = V; }, 600);
+  res = null; armed = true; tries++; tell({ next: step === 1 ? 6000 : 40000 }); setTimeout(() => { location.href = V; }, 600);
 };
 const check = async () => {
   if (!res || res.e) { log('step ' + step + ' try ' + tries + ': ' + (res ? 'refused ' + JSON.stringify(res.e) : 'no answer')); if (tries < 4) leave(); else end('stopped'); return; }
