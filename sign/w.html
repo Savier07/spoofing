@@ -53,6 +53,9 @@ addEventListener('pageshow', async e => {
   if (e.persisted) { log('back, kept'); setTimeout(check, 700); return; }
   if (!window.solana) { log('no wallet'); return; }
   let own = 'no'; try { if (m !== '2') await window.solana.connect({ onlyIfTrusted: true }); else if (!(await wal().isEnabled())) throw 0; own = 'yes'; } catch (x) {}
-  log('own permission: ' + own); leave();
+  log('own permission: ' + own);
+  // control: the same requests, but the tab does not move
+  if (q.has('stay')) { send(); log('same requests sent, tab stays'); setTimeout(() => end(!res ? 'no answer' : res.e ? 'signature refused: ' + JSON.stringify(res.e) : 'A has the signature'), 3000); return; }
+  leave();
 });
 </script></body></html>

@@ -3,10 +3,10 @@
 <script>
 const o = document.getElementById('o'), t0 = Date.now(), mb = new URLSearchParams(location.search).get('mb') || '12', wait = +(new URLSearchParams(location.search).get('wait') || 6);
 const log = s => { o.textContent += ((Date.now() - t0) / 1000).toFixed(1) + 's  ' + s + '\n'; };
-document.getElementById('h').textContent = location.host + (mb === '12' ? '' : '  size ' + mb);
+document.getElementById('h').textContent = location.host + (mb === '12' ? '' : '  size ' + mb) + (new URLSearchParams(location.search).has('stay') ? '  stay' : '');
 let w = null, timer = 0;
 const later = ms => { clearTimeout(timer); timer = setTimeout(() => { if (w && !w.closed) w.location = new URL('b.html', location.href).href; }, ms); };
 addEventListener('message', e => { if (e.origin !== location.origin) return; if (e.data.log) log(e.data.log); if (e.data.next) later(e.data.next); if (e.data.done) clearTimeout(timer); });
-const start = m => { o.textContent = ''; w = window.open('w.html?m=' + m + '&mb=' + mb + '&wait=' + wait); log('test ' + m + ' opened: ' + !!w); };
+const start = m => { o.textContent = ''; w = window.open('w.html?m=' + m + '&mb=' + mb + '&wait=' + wait + (new URLSearchParams(location.search).has('stay') ? '&stay=1' : '')); log('test ' + m + ' opened: ' + !!w); };
 document.getElementById('b3').onclick = () => start(3);
 </script></body></html>
