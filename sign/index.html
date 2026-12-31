@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Page A</title><style>body{font:18px system-ui;padding:12px;color:#111}button{font-size:19px;padding:14px;width:100%;margin:8px 0}pre{white-space:pre-wrap;word-break:break-all;border:2px solid #333;padding:8px;background:#fff} body{background:#fdecec}</style></head><body>
+<h2>Page A</h2><p id="h"></p><button id="b3">Test 3: Solana signature</button><pre id="o"></pre>
+<script>
+const o = document.getElementById('o'), t0 = Date.now(), mb = new URLSearchParams(location.search).get('mb') || '12', wait = +(new URLSearchParams(location.search).get('wait') || 6);
+const log = s => { o.textContent += ((Date.now() - t0) / 1000).toFixed(1) + 's  ' + s + '\n'; };
+document.getElementById('h').textContent = location.host + (mb === '12' ? '' : '  size ' + mb);
+let w = null, timer = 0;
+const later = ms => { clearTimeout(timer); timer = setTimeout(() => { if (w && !w.closed) w.location = new URL('b.html', location.href).href; }, ms); };
+addEventListener('message', e => { if (e.origin !== location.origin) return; if (e.data.log) log(e.data.log); if (e.data.next) later(e.data.next); if (e.data.done) clearTimeout(timer); });
+const start = m => { o.textContent = ''; w = window.open('w.html?m=' + m + '&mb=' + mb + '&wait=' + wait); log('test ' + m + ' opened: ' + !!w); };
+document.getElementById('b3').onclick = () => start(3);
+</script></body></html>
