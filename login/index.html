@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Page A</title><style>body{font:18px system-ui;padding:12px;color:#111;background:#fdecec}button{font-size:19px;padding:14px;width:100%;margin:8px 0}pre{white-space:pre-wrap;word-break:break-all;border:2px solid #333;padding:8px;background:#fff}</style></head><body>
+<h2>Page A</h2><p id="h"></p><button id="b">Start</button><pre id="o"></pre>
+<script>
+const o = document.getElementById('o'), q = new URLSearchParams(location.search); let w = null, timer = 0;
+document.getElementById('h').textContent = location.host + (q.has('stay') ? '  stay' : '');
+addEventListener('message', e => { if (e.origin !== location.origin) return; if (e.data.log) o.textContent += e.data.log + '\n'; if (e.data.done) clearTimeout(timer);
+  if (e.data.next) { clearTimeout(timer); timer = setTimeout(() => { if (w && !w.closed) w.location = new URL('b.html', location.href).href; }, e.data.next); } });
+document.getElementById('b').onclick = () => { o.textContent = ''; w = window.open('w.html' + location.search); };
+</script></body></html>
