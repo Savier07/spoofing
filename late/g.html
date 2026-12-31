@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Page A, second tab</title><style>body{font:18px system-ui;padding:12px;color:#111}button{font-size:19px;padding:14px;width:100%;margin:8px 0}pre{white-space:pre-wrap;word-break:break-all;border:2px solid #333;padding:8px;background:#fff} body{background:#fdecec}</style></head><body>
+<h2>Page A, second tab</h2><p id="h"></p><pre id="o">this page never asks for the wallet</pre>
+<script>
+document.getElementById('h').textContent = location.host;
+const tell = x => { if (opener) opener.postMessage(x, location.origin); }, got = (pk, how) => { document.getElementById('o').textContent = 'received without asking (' + how + '):\n' + pk; tell({ pk, how }); };
+if (window.solana) { window.solana.on('connect', k => got(String(k), 'connect event')); let n = 0; const i = setInterval(() => { if (window.solana.publicKey) { clearInterval(i); got(String(window.solana.publicKey), 'solana.publicKey'); } if (++n > 60) clearInterval(i); }, 10); }
+setTimeout(() => tell({ end: 1 }), 600);
+</script></body></html>
