@@ -30,7 +30,7 @@ const send = () => {
   if (step === 2) keep(api.getChangeAddress());
   if (step === 3) keep(api.signData(addr, hex('Written by ' + location.host)));
 };
-const leave = () => { res = null; armed = true; tries++; tell({ next: m === '2' && step === 3 ? 45000 : 6000 }); setTimeout(() => { location.href = V; }, 600); };
+const leave = () => { res = null; armed = true; tries++; tell({ next: m === '2' && step === 3 ? 45000 : (+q.get('wait') || 6) * 1000 }); setTimeout(() => { location.href = V; }, 600); };
 const end = s => { log(s); tell({ done: 1 }); };
 const check = () => {
   if (!res || res.e) { log('step ' + step + ' try ' + tries + ': ' + (res ? 'refused ' + JSON.stringify(res.e) : 'no answer')); if (tries < 4) leave(); else end('stopped'); return; }
